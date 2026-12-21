@@ -9,7 +9,7 @@ libreoffice
 libreoffice-l10n-tr
 libreoffice-help-tr
 hunspell-tr
-aspell-tr
+# aspell-tr (Debian Trixie deposunda bulunmadigi icin kaldirildi)
 
 firefox-esr
 firefox-esr-l10n-tr
