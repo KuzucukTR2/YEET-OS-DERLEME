@@ -12,7 +12,7 @@ vdpau-driver-all
 
 gamemode
 mangohud
-gamescope
+# gamescope (Debian Trixie deposunda bulunmadigi icin gecici devre disi)
 
 wine
 wine64
