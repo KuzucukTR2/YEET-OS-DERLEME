@@ -1,0 +1,25 @@
+# Build outputs
+dist/
+build/
+*.iso
+*.iso.sha256
+*.zsync
+*.img
+
+# live-build generated directories
+iso/.build/
+iso/cache/
+iso/chroot/
+iso/binary/
+iso/binary.*
+iso/local/
+iso/live-image-*.iso
+iso/chroot.*
+iso/build.log
+
+# Python / OS artifacts
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
