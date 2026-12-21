@@ -22,7 +22,6 @@ lb config noauto \
     --iso-application "YEET OS ${YEET_VERSION} (${YEET_CODENAME})" \
     --iso-publisher "YEET OS Project" \
     --iso-volume "YEET_OS_${YEET_VERSION}" \
-    --linux-packages none \
     --apt-indices true \
     --apt-recommends true \
     --security true \
