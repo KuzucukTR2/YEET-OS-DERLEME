@@ -1,0 +1,28 @@
+# ==============================================================================
+# YEET OS 1.0 "Anka" - Turkish Daily Apps, Media & Calamares Graphical Installer
+# ==============================================================================
+
+calamares
+calamares-settings-debian
+
+libreoffice
+libreoffice-l10n-tr
+libreoffice-help-tr
+hunspell-tr
+aspell-tr
+
+firefox-esr
+firefox-esr-l10n-tr
+vlc
+ffmpeg
+obs-studio
+gimp
+qbittorrent
+
+btop
+htop
+gparted
+ncdu
+tree
+p7zip-full
+unzip

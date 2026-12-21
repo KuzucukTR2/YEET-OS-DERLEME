@@ -1,0 +1,37 @@
+# YEET OS 1.0 "Anka" - Calamares Graphical Installer Branding
+---
+componentName: yeetos
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 960px,620px
+windowPlacement: center
+
+strings:
+    productName:         YEET OS
+    shortProductName:    YEET OS
+    version:             1.0 Anka
+    shortVersion:        1.0
+    versionedName:       YEET OS 1.0 "Anka"
+    shortVersionedName:  YEET OS 1.0
+    bootloaderEntryName: YEET OS
+    productUrl:          https://github.com/yeet-os/yeet-os
+    supportUrl:          https://github.com/yeet-os/yeet-os/issues
+    knownIssuesUrl:      https://github.com/yeet-os/yeet-os/issues
+    releaseNotesUrl:     https://github.com/yeet-os/yeet-os/releases
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "logo.png"
+    productWallpaper:    "wallpaper.jpg"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+    SidebarBackground:        "#090D16"
+    SidebarText:              "#E2E8F0"
+    SidebarTextCurrent:       "#00E5FF"
+    SidebarBackgroundCurrent: "#111B2E"

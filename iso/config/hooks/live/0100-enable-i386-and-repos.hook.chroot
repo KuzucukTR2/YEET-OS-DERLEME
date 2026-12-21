@@ -1,0 +1,95 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[YEET OS] Hook 0100: Enabling i386 multiarch & adding XanMod / Flathub / VS Code repos..."
+
+export DEBIAN_FRONTEND=noninteractive
+
+# 1. Enable 32-bit i386 architecture for Steam, Wine & 32-bit Vulkan gaming compatibility
+dpkg --add-architecture i386
+
+mkdir -p /etc/apt/keyrings
+
+# 2. Register XanMod Official Repository (Debian Trixie / Releases)
+if curl -fsSL https://dl.xanmod.org/archive.key | gpg --dearmor -o /etc/apt/keyrings/xanmod-archive-keyring.gpg; then
+    cat <<'EOF' > /etc/apt/sources.list.d/xanmod-release.sources
+Types: deb
+URIs: https://deb.xanmod.org
+Suites: releases
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/xanmod-archive-keyring.gpg
+EOF
+    echo "[YEET OS] XanMod repository registered."
+else
+    echo "[YEET OS] WARNING: Could not fetch XanMod GPG key; will fall back to stock Debian kernel if needed."
+fi
+
+# 3. Register Microsoft VS Code Repository (for easy installation via YEET Store / APT)
+if curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /etc/apt/keyrings/microsoft.gpg; then
+    cat <<'EOF' > /etc/apt/sources.list.d/vscode.sources
+Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/microsoft.gpg
+EOF
+    echo "[YEET OS] VS Code repository registered."
+fi
+
+apt-get update || true
+
+# 4. Install 32-bit gaming/Vulkan/Wine compatibility packages
+GAMING_32_PKGS=(
+    libvulkan1:i386
+    mesa-vulkan-drivers:i386
+    libgl1-mesa-dri:i386
+    libglx-mesa0:i386
+    wine32:i386
+)
+for pkg in "${GAMING_32_PKGS[@]}"; do
+    apt-get install -y --no-install-recommends "$pkg" || echo "[YEET OS] Optional i386 package skipped: $pkg"
+done
+
+# 5. Install optional modern / security / dev packages gracefully (never breaks ISO build on suite renames)
+OPTIONAL_PKGS=(
+    plasma-workspace-wayland
+    kwin-wayland
+    plasma-firewall
+    qt5-wayland
+    libfuse2t64
+    libfuse2
+    steam-installer
+    goverlay
+    piper
+    openrgb
+    gh
+    docker-compose-v2
+    docker-compose
+    eza
+    fastfetch
+    timeshift
+    bleachbit
+    libreoffice-kf6
+    libreoffice-qt6
+    gobuster
+    ffuf
+    nikto
+    wafw00f
+    radare2
+    unrar-free
+    unrar
+    imagemagick
+)
+
+for pkg in "${OPTIONAL_PKGS[@]}"; do
+    if apt-cache show "$pkg" >/dev/null 2>&1; then
+        apt-get install -y --no-install-recommends "$pkg" || echo "[YEET OS] Skipped optional package: $pkg"
+    fi
+done
+
+# 6. Pre-register Flathub remote for universal sandboxed apps
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+fi

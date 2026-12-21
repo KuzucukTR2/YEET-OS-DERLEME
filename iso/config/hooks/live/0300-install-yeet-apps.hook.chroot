@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[YEET OS] Hook 0300: Installing native YEET OS tools, desktop apps & permissions..."
+
+# Make native CLI and GUI entrypoints executable
+chmod 755 /usr/local/bin/yeetctl /usr/local/bin/yeetfetch \
+          /usr/local/bin/yeet-control-center \
+          /usr/local/bin/yeet-store \
+          /usr/local/bin/yeet-welcome 2>/dev/null || true
+
+# Ensure desktop entries have proper permissions
+chmod 644 /usr/share/applications/yeet-*.desktop 2>/dev/null || true
+
+# Convert JPG branding assets to PNG where Plymouth/GRUB require PNG
+if command -v convert >/dev/null 2>&1; then
+    if [ -f /usr/share/pixmaps/yeetos-emblem.jpg ] && [ ! -f /usr/share/plymouth/themes/yeetos/logo.png ]; then
+        convert /usr/share/pixmaps/yeetos-emblem.jpg -resize 220x220 /usr/share/plymouth/themes/yeetos/logo.png || true
+    fi
+    if [ -f /usr/share/wallpapers/yeetos/yeetos-flagship.jpg ] && [ ! -f /usr/share/grub/themes/yeetos/background.png ]; then
+        convert /usr/share/wallpapers/yeetos/yeetos-flagship.jpg -resize 1920x1080^ -gravity center -extent 1920x1080 /usr/share/grub/themes/yeetos/background.png || true
+    fi
+    if [ -f /usr/share/pixmaps/yeetos-emblem.jpg ] && [ ! -f /etc/calamares/branding/yeetos/logo.png ]; then
+        convert /usr/share/pixmaps/yeetos-emblem.jpg -resize 160x160 /etc/calamares/branding/yeetos/logo.png || true
+    fi
+fi
+
+# Refresh icon & desktop caches
+update-desktop-database /usr/share/applications 2>/dev/null || true

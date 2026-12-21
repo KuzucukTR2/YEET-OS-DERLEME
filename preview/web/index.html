@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YEET OS 1.0 "Anka" — Canlı KDE Plasma 6 Masaüstü Önizleme</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-mode="ultra">
+  <!-- Plymouth Boot Splash Overlay -->
+  <div id="boot-splash" class="boot-splash">
+    <div class="boot-core">
+      <img src="/assets/yeetos-emblem.jpg" alt="YEET OS" class="boot-emblem" />
+      <h1 class="boot-title">YEET OS <span>1.0 ANKA</span></h1>
+      <p id="boot-status" class="boot-status">XanMod 6.12-x64v3 Ultra Çekirdek Başlatılıyor...</p>
+      <div class="boot-bar"><div id="boot-fill" class="boot-fill"></div></div>
+      <button id="skip-boot" class="boot-skip">Masaüstüne Geç ↵</button>
+    </div>
+  </div>
+
+  <!-- Desktop Background -->
+  <div class="desktop-root" id="desktop">
+    <div class="desktop-overlay"></div>
+
+    <!-- Floating Glassmorphic KDE Plasma 6 Top Panel -->
+    <header class="top-panel glass">
+      <div class="panel-left">
+        <button class="launcher-btn" id="btn-launcher" title="YEET Başlatıcı">
+          <img src="/assets/yeetos-emblem.jpg" alt="YEET" />
+          <span>YEET OS</span>
+        </button>
+        <div class="panel-divider"></div>
+        <span class="active-app-label" id="active-window-title">KDE Plasma 6 Wayland • Obsidian</span>
+      </div>
+
+      <div class="panel-center">
+        <button class="mode-pill" id="top-mode-pill" title="Turbo Kontrol Merkezini Aç">
+          <span class="pulse-dot"></span>
+          <span id="top-mode-text">⚡ ULTRA TURBO</span>
+        </button>
+      </div>
+
+      <div class="panel-right">
+        <div class="tray-chip" id="tray-telemetry" title="XanMod + ZRAM + BBR Aktif">
+          <span class="chip-accent">XanMod</span>
+          <span id="tray-fps">240Hz</span>
+        </div>
+        <div class="tray-chip shield-chip" id="tray-shield" title="UFW + DNS-over-TLS + AppArmor">
+          🛡️ <span id="tray-sec-score">100/100</span>
+        </div>
+        <div class="tray-chip" id="tray-clock">--:--</div>
+      </div>
+    </header>
+
+    <!-- Desktop Widgets (Left Negative Space over Flagship Wallpaper) -->
+    <aside class="desktop-widgets">
+      <div class="widget-card glass">
+        <div class="widget-head">
+          <span class="widget-badge">ANKA TELEMETRİ</span>
+          <span class="widget-live">CANLI</span>
+        </div>
+        <div class="widget-title">YEET OS 1.0</div>
+        <div class="widget-sub" id="widget-kernel">Debian 13 • XanMod x64v3</div>
+        <div class="stat-bars">
+          <div class="stat-row">
+            <span>Çekirdek Gecikme</span>
+            <strong class="emerald" id="stat-latency">0.4 ms</strong>
+          </div>
+          <div class="stat-row">
+            <span>ZRAM ZSTD</span>
+            <strong class="cyan">50% Aktif</strong>
+          </div>
+          <div class="stat-row">
+            <span>Ağ Motoru</span>
+            <strong class="cyan">TCP BBR + FQ</strong>
+          </div>
+          <div class="stat-row">
+            <span>Bellek</span>
+            <strong id="stat-mem">Yükleniyor...</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="desktop-icons">
+        <button class="desk-icon" data-open="win-control">
+          <div class="icon-box cyan-glow">⚡</div>
+          <span>Turbo Kontrol</span>
+        </button>
+        <button class="desk-icon" data-open="win-store">
+          <div class="icon-box emerald-glow">🛒</div>
+          <span>YEET Mağaza</span>
+        </button>
+        <button class="desk-icon" data-open="win-cyber">
+          <div class="icon-box blue-glow">🛡️</div>
+          <span>Siber Kalkan</span>
+        </button>
+        <button class="desk-icon" data-open="win-terminal">
+          <div class="icon-box dark-glow">❯_</div>
+          <span>Konsole Zsh</span>
+        </button>
+        <button class="desk-icon" data-open="win-iso">
+          <div class="icon-box violet-glow">💿</div>
+          <span>YEET OS Kur / ISO</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- App Launcher Popover -->
+    <div class="launcher-menu glass hidden" id="launcher-menu">
+      <div class="launcher-head">
+        <img src="/assets/yeetos-emblem.jpg" alt="YEET" />
+        <div>
+          <strong>YEET OS 1.0 "Anka"</strong>
+          <small>Pardus++ • Ultra Performans • Wayland</small>
+        </div>
+      </div>
+      <div class="launcher-grid">
+        <button data-open="win-control">⚡ Turbo Kontrol Merkezi</button>
+        <button data-open="win-store">🛒 YEET Mağaza</button>
+        <button data-open="win-cyber">🛡️ Siber Güvenlik & Denetim</button>
+        <button data-open="win-terminal">💻 Konsole (yeetfetch / yeetctl)</button>
+        <button data-open="win-iso">💿 Calamares Kurucu & ISO Merkezi</button>
+        <button id="btn-replay-boot">🔄 Plymouth Açılış Ekranını İzle</button>
+      </div>
+    </div>
+
+    <!-- WINDOW 1: YEET Turbo Kontrol Merkezi -->
+    <section class="os-window glass" id="win-control" style="top: 66px; left: 300px; width: 760px; height: 540px;">
+      <div class="win-titlebar" data-drag="win-control">
+        <div class="win-title"><span>⚡</span> YEET Turbo Kontrol Merkezi</div>
+        <div class="win-controls">
+          <button class="wc-btn wc-min" data-close="win-control" title="Kapat">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="section-lead">
+          <div>
+            <h2>Ultra Performans & Profil Motoru</h2>
+            <p>Gerçek <code>yeetctl</code> arka ucuna bağlıdır. Mod seçimi çekirdek governor, sysctl BBR/ZRAM ve gecikme profilini anında değiştirir.</p>
+          </div>
+          <button class="btn-outline" id="btn-run-clean">🧹 Sistem Temizliği</button>
+        </div>
+
+        <div class="mode-grid" id="mode-grid">
+          <button class="mode-card active" data-mode-pick="ultra">
+            <div class="mc-icon">⚡</div>
+            <strong>Ultra Turbo (Anka)</strong>
+            <span>CPU Performance • BBR+FQ • ZRAM 180</span>
+          </button>
+          <button class="mode-card" data-mode-pick="game">
+            <div class="mc-icon">🎮</div>
+            <strong>Oyun & Max FPS</strong>
+            <span>GameMode • AllowTearing • max_map_count</span>
+          </button>
+          <button class="mode-card" data-mode-pick="dev">
+            <div class="mc-icon">💻</div>
+            <strong>Yazılım & Derleme</strong>
+            <span>1M inotify • Docker/GCC/Rust Optimize</span>
+          </button>
+          <button class="mode-card" data-mode-pick="cyber">
+            <div class="mc-icon">🛡️</div>
+            <strong>Siber Kalkan</strong>
+            <span>ptrace=2 • kptr_restrict=2 • DoT + UFW</span>
+          </button>
+          <button class="mode-card" data-mode-pick="eco">
+            <div class="mc-icon">🔋</div>
+            <strong>Eko Pil Tasarrufu</strong>
+            <span>Powersave Governor • Serin & Sessiz</span>
+          </button>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-box">
+            <h3>🎮 Oyun & Vulkan Hazırlığı</h3>
+            <ul id="gaming-checklist" class="check-list"></ul>
+          </div>
+          <div class="panel-box">
+            <h3>📜 Son `yeetctl` Çıktısı</h3>
+            <pre id="control-output" class="mini-console">Hazır. Bir performans modu seçin...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOW 2: YEET Mağaza -->
+    <section class="os-window glass hidden" id="win-store" style="top: 84px; left: 340px; width: 790px; height: 540px;">
+      <div class="win-titlebar" data-drag="win-store">
+        <div class="win-title"><span>🛒</span> YEET Mağaza — .DEB & Flatpak Uygulama Merkezi</div>
+        <div class="win-controls">
+          <button class="wc-btn wc-min" data-close="win-store">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="store-toolbar">
+          <input type="text" id="store-search" placeholder="Steam, VS Code, Wireshark, Docker, LibreOffice ara..." />
+          <div class="cat-pills" id="store-cats">
+            <button class="cat-pill active" data-cat="Tümü">Tümü</button>
+            <button class="cat-pill" data-cat="Oyun">Oyun</button>
+            <button class="cat-pill" data-cat="Yazılım">Yazılım</button>
+            <button class="cat-pill" data-cat="Siber Güvenlik">Siber Güvenlik</button>
+            <button class="cat-pill" data-cat="Günlük">Günlük</button>
+          </div>
+        </div>
+        <div class="bundle-strip">
+          <button class="bundle-btn" data-bundle="Oyun">🎮 Pro Oyuncu Paketi (Steam + Lutris + Heroic + Vesktop)</button>
+          <button class="bundle-btn" data-bundle="Yazılım">💻 Full-Stack Dev Paketi (VS Code + Docker + DBeaver)</button>
+          <button class="bundle-btn" data-bundle="Siber Güvenlik">🛡️ Siber Lab Paketi (Nmap + Wireshark + ZAP + KeePassXC)</button>
+        </div>
+        <div class="store-grid" id="store-grid"></div>
+      </div>
+    </section>
+
+    <!-- WINDOW 3: Siber Güvenlik & Gizlilik Merkezi -->
+    <section class="os-window glass hidden" id="win-cyber" style="top: 94px; left: 370px; width: 760px; height: 530px;">
+      <div class="win-titlebar" data-drag="win-cyber">
+        <div class="win-title"><span>🛡️</span> YEET Siber Güvenlik & Gizlilik Kalkanı</div>
+        <div class="win-controls">
+          <button class="wc-btn wc-min" data-close="win-cyber">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="cyber-hero">
+          <div class="score-ring">
+            <span id="cyber-score-val">100</span>
+            <small>/100</small>
+          </div>
+          <div>
+            <h2>Sertleştirilmiş Çekirdek + Etik Siber Araç Kutusu</h2>
+            <p>Yetkili güvenlik testleri, CTF yarışmaları ve tam sistem savunması için sıfır telemetrili Debian + XanMod güvenlik mimarisi.</p>
+            <button class="btn-primary" id="btn-run-audit">🔍 Canlı Güvenlik Denetimini Çalıştır</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-box">
+            <h3>🛡️ Savunma Kontrolleri (`yeetctl sec-audit`)</h3>
+            <ul id="sec-checklist" class="check-list"></ul>
+          </div>
+          <div class="panel-box">
+            <h3>🧪 ISO İçinde Hazır Siber Araçlar</h3>
+            <div class="tool-tags">
+              <span>nmap</span><span>masscan</span><span>wireshark</span><span>tshark</span>
+              <span>tcpdump</span><span>sqlmap</span><span>gobuster</span><span>ffuf</span>
+              <span>hydra</span><span>john</span><span>hashcat</span><span>aircrack-ng</span>
+              <span>binwalk</span><span>radare2</span><span>yara</span><span>tor</span>
+              <span>proxychains4</span><span>wireguard</span><span>firejail</span><span>lynis</span>
+            </div>
+            <p class="small-note">Not: Tüm ağ/güvenlik araçları yalnızca yetkili sistemlerde test, eğitim ve savunma amaçlı kullanım için dahildir.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOW 4: Konsole Terminal -->
+    <section class="os-window glass hidden" id="win-terminal" style="top: 110px; left: 320px; width: 780px; height: 500px;">
+      <div class="win-titlebar" data-drag="win-terminal">
+        <div class="win-title"><span>❯_</span> Konsole — yeet@yeetos: ~ (zsh)</div>
+        <div class="win-controls">
+          <button class="wc-btn wc-min" data-close="win-terminal">×</button>
+        </div>
+      </div>
+      <div class="win-body term-body">
+        <div class="term-quick">
+          <button data-term="yeetfetch">yeetfetch</button>
+          <button data-term="yeetctl status">yeetctl status</button>
+          <button data-term="yeetctl sec-audit">yeetctl sec-audit</button>
+          <button data-term="yeetctl gaming-check">yeetctl gaming-check</button>
+          <button data-term="packages">packages</button>
+          <button data-term="cat /etc/sysctl.d/99-yeetos-ultra.conf">sysctl ayarları</button>
+          <button data-term="help">help</button>
+        </div>
+        <div id="term-output" class="term-output"></div>
+        <form id="term-form" class="term-input-row">
+          <span class="term-prompt">⚡ yeet@yeetos ~ ❯</span>
+          <input type="text" id="term-input" autocomplete="off" placeholder="Komut yaz (ör: yeetfetch, yeetctl mode game, help)..." />
+        </form>
+      </div>
+    </section>
+
+    <!-- WINDOW 5: YEET OS Kurucu (Calamares) & Gerçek ISO Derleme Merkezi -->
+    <section class="os-window glass hidden" id="win-iso" style="top: 76px; left: 360px; width: 800px; height: 540px;">
+      <div class="win-titlebar" data-drag="win-iso">
+        <div class="win-title"><span>💿</span> YEET OS 1.0 — Calamares Kurucu & Gerçek .ISO Blueprint</div>
+        <div class="win-controls">
+          <button class="wc-btn wc-min" data-close="win-iso">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="iso-banner">
+          <div>
+            <h2>Gerçek Boot Edilebilir `.ISO` Mimarisi Hazır</h2>
+            <p id="iso-summary">Debian 13 Trixie • KDE Plasma 6 Wayland • XanMod Ultra • Calamares Türkçe Kurucu</p>
+          </div>
+          <span class="iso-badge">UEFI + BIOS Hybrid</span>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-box">
+            <h3>📦 Gerçek ISO Paket Listeleri</h3>
+            <ul id="iso-pkg-lists" class="check-list"></ul>
+          </div>
+          <div class="panel-box">
+            <h3>🚀 Tek Tıkla `.ISO` Üretme Yolları</h3>
+            <div class="step-card">
+              <strong>1. GitHub Actions (Önerilen — Windows'ta Sıfır Kurulum)</strong>
+              <p>Projeyi GitHub'a yükle → <code>Actions</code> → <code>Build YEET OS Bootable ISO</code> → <code>Run workflow</code> → 15 dk sonra gerçek `.iso` indir!</p>
+            </div>
+            <div class="step-card">
+              <strong>2. WSL2 / Docker / Native Linux</strong>
+              <code>sudo ./build-iso.sh x64v3</code>
+              <p>Çıktı: <code>dist/YEET-OS-1.0-Anka-x64v3-amd64.iso</code></p>
+            </div>
+            <div class="step-card">
+              <strong>3. USB'ye Yazdır & Gerçek PC'ye Kur</strong>
+              <p>Ventoy veya Rufus (DD Modu) ile USB'ye yazdır; canlı masaüstünde Calamares ile 5 dakikada diske kur.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Glassmorphic Bottom Dock -->
+    <nav class="bottom-dock glass" aria-label="YEET OS Dock">
+      <button class="dock-item active" data-open="win-control" title="YEET Turbo Kontrol Merkezi">
+        <span>⚡</span><label>Turbo</label>
+      </button>
+      <button class="dock-item" data-open="win-store" title="YEET Mağaza">
+        <span>🛒</span><label>Mağaza</label>
+      </button>
+      <button class="dock-item" data-open="win-cyber" title="Siber Güvenlik Kalkanı">
+        <span>🛡️</span><label>Siber</label>
+      </button>
+      <button class="dock-item" data-open="win-terminal" title="Konsole Zsh">
+        <span>❯_</span><label>Konsole</label>
+      </button>
+      <button class="dock-item" data-open="win-iso" title="YEET OS Kur / ISO Blueprint">
+        <span>💿</span><label>ISO Kur</label>
+      </button>
+    </nav>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

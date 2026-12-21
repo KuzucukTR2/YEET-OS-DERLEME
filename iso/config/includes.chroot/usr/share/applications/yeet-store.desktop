@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=YEET Mağaza
+Name[en]=YEET Software Store
+Comment=Oyun, yazılım geliştirme, siber güvenlik ve Türkçe uygulamaları tek tıkla kur
+Exec=/usr/local/bin/yeet-store
+Icon=/usr/share/pixmaps/yeetos-emblem.jpg
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true

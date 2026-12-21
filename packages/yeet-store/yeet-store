@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""
+YEET OS 1.0 'Anka' - Native PyQt6 Software Store (YEET Mağaza)
+Modern Turkish-first App Store supporting APT (.deb) & Flatpak (Flathub) with 1-click Gaming/Dev/Cybersec bundles.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    from PyQt6.QtGui import QFont
+    from PyQt6.QtWidgets import (
+        QApplication,
+        QFrame,
+        QHBoxLayout,
+        QLabel,
+        QLineEdit,
+        QMainWindow,
+        QMessageBox,
+        QPushButton,
+        QScrollArea,
+        QVBoxLayout,
+        QWidget,
+    )
+except ImportError:
+    print("PyQt6 kurulu değil. Kurmak için: sudo apt install python3-pyqt6", file=sys.stderr)
+    sys.exit(1)
+
+STYLE = """
+QMainWindow, QWidget { background-color: #090D16; color: #F1F5F9; font-family: 'Inter', 'Segoe UI', sans-serif; }
+QLineEdit { background: #111B2E; border: 1px solid #334155; border-radius: 10px; padding: 10px 14px; color: #F8FAFC; }
+QLineEdit:focus { border-color: #00E5FF; }
+QFrame#appCard { background: #111B2E; border: 1px solid #1E293B; border-radius: 14px; padding: 12px; }
+QPushButton { background: #162238; color: #F8FAFC; border: 1px solid #334155; border-radius: 9px; padding: 8px 14px; font-weight: 600; }
+QPushButton:hover { border-color: #00E5FF; }
+QPushButton#install { background: #00E5FF; color: #090D16; border: none; }
+QPushButton#install:hover { background: #10B981; }
+"""
+
+
+def load_catalog() -> list[dict]:
+    local = Path(__file__).resolve().parents[1] / "yeetctl" / "yeetctl"
+    cmd = [sys.executable, str(local), "--json", "store-list"] if local.exists() else ["yeetctl", "--json", "store-list"]
+    try:
+        out = subprocess.check_output(cmd, text=True, timeout=10)
+        return json.loads(out)
+    except Exception:
+        return []
+
+
+class YeetStore(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("YEET Mağaza — Uygulama & Paket Merkezi")
+        self.resize(980, 680)
+        self.catalog = load_catalog()
+        self.active_cat = "Tümü"
+
+        root = QWidget()
+        layout = QVBoxLayout(root)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(12)
+
+        title = QLabel("🛒 YEET Mağaza")
+        title.setFont(QFont("Inter", 18, QFont.Weight.Bold))
+        title.setStyleSheet("color: #00E5FF;")
+        layout.addWidget(title)
+
+        top_bar = QHBoxLayout()
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Uygulama, geliştirici aracı veya siber güvenlik paketi ara...")
+        self.search.textChanged.connect(self._render_cards)
+        top_bar.addWidget(self.search)
+
+        for cat in ("Tümü", "Oyun", "Yazılım", "Siber Güvenlik", "Günlük"):
+            btn = QPushButton(cat)
+            btn.clicked.connect(lambda _c=False, c=cat: self._set_cat(c))
+            top_bar.addWidget(btn)
+        layout.addLayout(top_bar)
+
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.container = QWidget()
+        self.cards_layout = QVBoxLayout(self.container)
+        self.cards_layout.setSpacing(10)
+        self.scroll.setWidget(self.container)
+        layout.addWidget(self.scroll)
+
+        self.setCentralWidget(root)
+        self._render_cards()
+
+    def _set_cat(self, cat: str) -> None:
+        self.active_cat = cat
+        self._render_cards()
+
+    def _install_app(self, app: dict) -> None:
+        if app["method"] == "flatpak":
+            cmd = ["flatpak", "install", "-y", "flathub", app["pkg"]]
+        else:
+            cmd = ["pkexec", "apt-get", "install", "-y", app["pkg"]]
+
+        reply = QMessageBox.question(
+            self,
+            "Kurulum Onayı",
+            f"{app['name']} kurulacak:\n\n{' '.join(cmd)}\n\nDevam edilsin mi?",
+        )
+        if reply == QMessageBox.StandardButton.Yes:
+            try:
+                subprocess.Popen(cmd)
+                QMessageBox.information(self, "YEET Mağaza", f"{app['name']} kurulumu başlatıldı!")
+            except Exception as exc:
+                QMessageBox.warning(self, "Kurulum Hatası", str(exc))
+
+    def _render_cards(self) -> None:
+        while self.cards_layout.count():
+            item = self.cards_layout.takeAt(0)
+            w = item.widget()
+            if w:
+                w.deleteLater()
+
+        q = self.search.text().strip().lower()
+        for app in self.catalog:
+            if self.active_cat != "Tümü" and app["cat"] != self.active_cat:
+                continue
+            if q and q not in (app["name"] + " " + app["desc"] + " " + app["pkg"]).lower():
+                continue
+
+            card = QFrame()
+            card.setObjectName("appCard")
+            row = QHBoxLayout(card)
+            info = QVBoxLayout()
+            name = QLabel(f"{app['name']}   [{app['cat']} • {app['method'].upper()}]")
+            name.setFont(QFont("Inter", 11, QFont.Weight.Bold))
+            name.setStyleSheet("color: #F8FAFC;")
+            desc = QLabel(app["desc"])
+            desc.setStyleSheet("color: #94A3B8;")
+            info.addWidget(name)
+            info.addWidget(desc)
+
+            btn = QPushButton("Kur")
+            btn.setObjectName("install")
+            btn.setFixedWidth(100)
+            btn.clicked.connect(lambda _c=False, a=app: self._install_app(a))
+
+            row.addLayout(info)
+            row.addWidget(btn)
+            self.cards_layout.addWidget(card)
+        self.cards_layout.addStretch()
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    win = YeetStore()
+    win.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

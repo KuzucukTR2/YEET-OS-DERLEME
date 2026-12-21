@@ -1,0 +1,4 @@
+# YEET OS ZRAM Configuration (Ultra-fast ZSTD in-memory compressed swap)
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

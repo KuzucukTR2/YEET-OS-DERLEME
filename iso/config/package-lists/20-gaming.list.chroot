@@ -1,0 +1,20 @@
+# ==============================================================================
+# YEET OS 1.0 "Anka" - Gaming & Ultra FPS Core Stack
+# (32-bit i386 Vulkan/Mesa/Steam packages are installed in 0100 hook)
+# ==============================================================================
+
+mesa-vulkan-drivers
+mesa-utils
+vulkan-tools
+libvulkan1
+va-driver-all
+vdpau-driver-all
+
+gamemode
+mangohud
+gamescope
+
+wine
+wine64
+winetricks
+lutris

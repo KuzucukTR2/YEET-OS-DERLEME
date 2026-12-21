@@ -1,0 +1,35 @@
+# YEET OS 1.0 "Anka" - GRUB2 Obsidian Bootloader Theme
+title-text: "YEET OS 1.0 — ANKA (XanMod Ultra Kernel)"
+title-color: "#00E5FF"
+desktop-color: "#090D16"
+desktop-image: "background.png"
+terminal-left: "10%"
+terminal-top: "15%"
+terminal-width: "80%"
+terminal-height: "70%"
+
++ boot_menu {
+    left = 20%
+    top = 30%
+    width = 60%
+    height = 42%
+    item_color = "#CBD5E1"
+    selected_item_color = "#00E5FF"
+    item_height = 42
+    item_padding = 12
+    item_spacing = 8
+    icon_width = 32
+    icon_height = 32
+    scrollbar = true
+    scrollbar_width = 6
+}
+
++ label {
+    top = 82%
+    left = 0
+    width = 100%
+    align = "center"
+    id = "__timeout__"
+    text = "Otomatik başlatma: %d saniye"
+    color = "#94A3B8"
+}

@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "YEET OS Design Team"
+            }
+        ],
+        "Category": "Global Themes (Plasma 6)",
+        "Description": "Ultra-modern obsidian glassmorphic theme with electric cyan and cyber emerald accents for YEET OS.",
+        "Description[tr]": "YEET OS için elektrik camgöbeği ve zümrüt vurgulu, ultra modern obsidyen cam efektli masaüstü teması.",
+        "Id": "org.yeetos.obsidian",
+        "License": "GPL-3.0-or-later",
+        "Name": "YEET Obsidian",
+        "Version": "1.0"
+    }
+}

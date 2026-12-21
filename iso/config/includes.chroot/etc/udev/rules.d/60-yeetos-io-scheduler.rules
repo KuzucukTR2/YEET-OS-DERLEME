@@ -1,0 +1,18 @@
+# ==============================================================================
+# YEET OS 1.0 "Anka" - Smart Storage I/O Scheduler Rules
+# NVMe -> none (minimum CPU overhead, max IOPS)
+# SATA/SAS SSD -> mq-deadline (low latency, balanced throughput)
+# Spinning HDD -> bfq (smooth desktop responsiveness under heavy I/O)
+# ==============================================================================
+
+# NVMe SSDs
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+
+# SATA/SAS SSDs & eMMC (non-rotational)
+ACTION=="add|change", KERNEL=="sd[a-z]*|mmcblk[0-9]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+
+# Mechanical HDDs (rotational)
+ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+
+# Increase read-ahead slightly for NVMe/SSD game asset streaming
+ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{bdi/read_ahead_kb}="256"

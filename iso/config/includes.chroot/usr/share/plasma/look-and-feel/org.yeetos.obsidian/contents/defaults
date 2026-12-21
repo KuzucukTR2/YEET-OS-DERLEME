@@ -1,0 +1,17 @@
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][General]
+ColorScheme=YeetObsidian
+
+[kdeglobals][Icons]
+Theme=Papirus-Dark
+
+[plasmarc][Theme]
+name=breeze-dark
+
+[Wallpaper]
+defaultWallpaperTheme=yeetos
+defaultFileSuffix=.jpg
+defaultWidth=1920
+defaultHeight=1080

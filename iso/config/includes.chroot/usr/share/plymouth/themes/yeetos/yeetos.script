@@ -1,0 +1,36 @@
+# YEET OS 1.0 "Anka" - Animated Obsidian Plymouth Boot Splash
+Window.SetBackgroundTopColor(0.035, 0.051, 0.086);
+Window.SetBackgroundBottomColor(0.020, 0.031, 0.055);
+
+logo_image = Image("logo.png");
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetX(Window.GetWidth() / 2 - logo_image.GetWidth() / 2);
+logo_sprite.SetY(Window.GetHeight() / 2 - logo_image.GetHeight() / 2 - 40);
+
+title_image = Image.Text("YEET OS  •  1.0 ANKA", 0.0, 0.898, 1.0, 1.0, "Inter Bold 18");
+title_sprite = Sprite(title_image);
+title_sprite.SetX(Window.GetWidth() / 2 - title_image.GetWidth() / 2);
+title_sprite.SetY(Window.GetHeight() / 2 + logo_image.GetHeight() / 2 - 10);
+
+sub_image = Image.Text("XanMod Ultra Çekirdek Başlatılıyor...", 0.58, 0.64, 0.72, 0.9, "Inter 11");
+sub_sprite = Sprite(sub_image);
+sub_sprite.SetX(Window.GetWidth() / 2 - sub_image.GetWidth() / 2);
+sub_sprite.SetY(Window.GetHeight() / 2 + logo_image.GetHeight() / 2 + 24);
+
+progress_tick = 0;
+
+fun refresh_callback() {
+    progress_tick += 0.08;
+    pulse = 0.78 + 0.22 * Math.Sin(progress_tick);
+    logo_sprite.SetOpacity(pulse);
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun message_callback(text) {
+    msg_img = Image.Text(text, 0.88, 0.92, 0.96, 1.0, "Inter 11");
+    sub_sprite.SetImage(msg_img);
+    sub_sprite.SetX(Window.GetWidth() / 2 - msg_img.GetWidth() / 2);
+}
+
+Plymouth.SetMessageFunction(message_callback);

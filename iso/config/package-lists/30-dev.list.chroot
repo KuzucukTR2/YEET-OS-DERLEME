@@ -1,0 +1,40 @@
+# ==============================================================================
+# YEET OS 1.0 "Anka" - Software Engineering & Developer Workstation
+# ==============================================================================
+
+build-essential
+gcc
+g++
+clang
+lld
+gdb
+cmake
+ninja-build
+meson
+pkg-config
+
+python3-full
+python3-pip
+python3-venv
+python3-dev
+nodejs
+npm
+golang-go
+rustc
+cargo
+
+git
+git-lfs
+docker.io
+podman
+neovim
+tmux
+jq
+ripgrep
+fd-find
+bat
+fzf
+shellcheck
+sqlite3
+postgresql-client
+httpie

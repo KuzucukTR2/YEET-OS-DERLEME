@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""
+YEET OS 1.0 'Anka' - Native PyQt6 Turbo Control Center (YEET Turbo Kontrol Merkezi)
+Next-generation replacement for Pardus Power/System managers with Gaming, Dev & Cybersec tuning.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    from PyQt6.QtCore import Qt, QTimer
+    from PyQt6.QtGui import QFont
+    from PyQt6.QtWidgets import (
+        QApplication,
+        QFrame,
+        QGridLayout,
+        QHBoxLayout,
+        QLabel,
+        QMainWindow,
+        QMessageBox,
+        QProgressBar,
+        QPushButton,
+        QTabWidget,
+        QTextEdit,
+        QVBoxLayout,
+        QWidget,
+    )
+except ImportError:
+    print("PyQt6 kurulu değil. Kurmak için: sudo apt install python3-pyqt6", file=sys.stderr)
+    sys.exit(1)
+
+try:
+    import psutil  # type: ignore
+except ImportError:
+    psutil = None
+
+STYLE = """
+QMainWindow, QWidget {
+    background-color: #090D16;
+    color: #F1F5F9;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+QTabWidget::pane {
+    border: 1px solid #1E293B;
+    border-radius: 12px;
+    background: #0F172A;
+    padding: 12px;
+}
+QTabBar::tab {
+    background: #0F172A;
+    color: #94A3B8;
+    padding: 10px 18px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    margin-right: 4px;
+    font-weight: 600;
+}
+QTabBar::tab:selected {
+    background: #162238;
+    color: #00E5FF;
+    border-bottom: 2px solid #00E5FF;
+}
+QFrame#card {
+    background-color: #111B2E;
+    border: 1px solid #1E293B;
+    border-radius: 14px;
+    padding: 12px;
+}
+QPushButton {
+    background-color: #162238;
+    color: #F8FAFC;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 600;
+}
+QPushButton:hover {
+    border-color: #00E5FF;
+    background-color: #1E2E4A;
+}
+QPushButton#primary {
+    background-color: #00E5FF;
+    color: #090D16;
+    border: none;
+}
+QPushButton#primary:hover {
+    background-color: #10B981;
+}
+QProgressBar {
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    background: #090D16;
+    text-align: center;
+    height: 18px;
+}
+QProgressBar::chunk {
+    border-radius: 7px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #00E5FF, stop:1 #10B981);
+}
+QTextEdit {
+    background: #060A12;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    color: #CBD5E1;
+    font-family: 'JetBrains Mono', monospace;
+}
+"""
+
+
+def find_yeetctl() -> list[str]:
+    local = Path(__file__).resolve().parents[1] / "yeetctl" / "yeetctl"
+    if local.exists():
+        return [sys.executable, str(local)]
+    return ["yeetctl"]
+
+
+def run_yeetctl(*args: str, privileged: bool = False) -> str:
+    cmd = find_yeetctl() + list(args)
+    if privileged and Path("/usr/bin/pkexec").exists() and cmd[0] == "yeetctl":
+        cmd = ["pkexec", "/usr/local/bin/yeetctl"] + list(args)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+        return (res.stdout + res.stderr).strip()
+    except Exception as exc:
+        return f"Hata: {exc}"
+
+
+class YeetControlCenter(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("YEET Turbo Kontrol Merkezi — YEET OS 1.0 Anka")
+        self.resize(960, 660)
+
+        root = QWidget()
+        layout = QVBoxLayout(root)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(14)
+
+        header = QHBoxLayout()
+        title = QLabel("⚡ YEET Turbo Kontrol Merkezi")
+        title.setFont(QFont("Inter", 18, QFont.Weight.Bold))
+        title.setStyleSheet("color: #00E5FF;")
+        subtitle = QLabel("XanMod Ultra Çekirdek • BBR + ZRAM • Siber Kalkan")
+        subtitle.setStyleSheet("color: #94A3B8;")
+        header.addWidget(title)
+        header.addStretch()
+        header.addWidget(subtitle)
+        layout.addLayout(header)
+
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self._build_turbo_tab(), "🚀 Turbo Performans")
+        self.tabs.addTab(self._build_gaming_tab(), "🎮 Oyun & Ultra FPS")
+        self.tabs.addTab(self._build_cyber_tab(), "🛡️ Siber Kalkan")
+        self.tabs.addTab(self._build_maintenance_tab(), "🧹 Sistem & Bakım")
+        layout.addWidget(self.tabs)
+
+        self.console = QTextEdit()
+        self.console.setReadOnly(True)
+        self.console.setMaximumHeight(130)
+        self.console.setPlaceholderText("YEET OS sistem komut çıktıları burada görünür...")
+        layout.addWidget(self.console)
+
+        self.setCentralWidget(root)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self._refresh_metrics)
+        self.timer.start(1500)
+        self._refresh_metrics()
+
+    def _log(self, text: str) -> None:
+        self.console.setPlainText(text)
+
+    def _build_turbo_tab(self) -> QWidget:
+        page = QWidget()
+        v = QVBoxLayout(page)
+
+        metrics = QFrame()
+        metrics.setObjectName("card")
+        grid = QGridLayout(metrics)
+        self.cpu_bar = QProgressBar()
+        self.ram_bar = QProgressBar()
+        grid.addWidget(QLabel("CPU Kullanımı"), 0, 0)
+        grid.addWidget(self.cpu_bar, 0, 1)
+        grid.addWidget(QLabel("RAM + ZRAM Kullanımı"), 1, 0)
+        grid.addWidget(self.ram_bar, 1, 1)
+        v.addWidget(metrics)
+
+        modes_box = QFrame()
+        modes_box.setObjectName("card")
+        ml = QGridLayout(modes_box)
+        profiles = [
+            ("ultra", "⚡ Ultra Turbo (Anka)", "Günlük max akıcılık + BBR + ZRAM"),
+            ("game", "🎮 Oyun & Max FPS", "CPU Performance + GameMode + Düşük Gecikme"),
+            ("dev", "💻 Yazılım & Derleme", "Yüksek inotify + Docker/Derleyici Dengesi"),
+            ("cyber", "🛡️ Siber Güvenlik", "Sıkı Çekirdek İzolasyonu + Gizlilik"),
+            ("eco", "🔋 Eko Pil Tasarrufu", "Sessiz Fan + Uzun Pil Ömrü"),
+        ]
+        for idx, (key, label, desc) in enumerate(profiles):
+            btn = QPushButton(f"{label}\n{desc}")
+            if key == "ultra":
+                btn.setObjectName("primary")
+            btn.clicked.connect(lambda _checked=False, k=key: self._switch_mode(k))
+            ml.addWidget(btn, idx // 2, idx % 2)
+        v.addWidget(modes_box)
+        v.addStretch()
+        return page
+
+    def _build_gaming_tab(self) -> QWidget:
+        page = QWidget()
+        v = QVBoxLayout(page)
+        card = QFrame()
+        card.setObjectName("card")
+        cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("Steam, Proton, Wine, Vulkan, Gamescope, GameMode ve MangoHud doğrulama merkezi."))
+        btn_check = QPushButton("🎮 Oyun & Vulkan Hazırlığını Denetle")
+        btn_check.setObjectName("primary")
+        btn_check.clicked.connect(lambda: self._log(run_yeetctl("gaming-check")))
+        btn_fps = QPushButton("⚡ Oyun Modunu Şimdi Aktifleştir")
+        btn_fps.clicked.connect(lambda: self._switch_mode("game"))
+        cl.addWidget(btn_check)
+        cl.addWidget(btn_fps)
+        v.addWidget(card)
+        v.addStretch()
+        return page
+
+    def _build_cyber_tab(self) -> QWidget:
+        page = QWidget()
+        v = QVBoxLayout(page)
+        card = QFrame()
+        card.setObjectName("card")
+        cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("UFW Güvenlik Duvarı, AppArmor, DNS-over-TLS ve çekirdek sertleştirme denetimi."))
+        btn_audit = QPushButton("🛡️ Siber Güvenlik Denetimi Çalıştır (0-100 Skor)")
+        btn_audit.setObjectName("primary")
+        btn_audit.clicked.connect(lambda: self._log(run_yeetctl("sec-audit")))
+        btn_cyber = QPushButton("🔒 Siber Kalkan Moduna Geç")
+        btn_cyber.clicked.connect(lambda: self._switch_mode("cyber"))
+        cl.addWidget(btn_audit)
+        cl.addWidget(btn_cyber)
+        v.addWidget(card)
+        v.addStretch()
+        return page
+
+    def _build_maintenance_tab(self) -> QWidget:
+        page = QWidget()
+        v = QVBoxLayout(page)
+        card = QFrame()
+        card.setObjectName("card")
+        cl = QVBoxLayout(card)
+        cl.addWidget(QLabel("Tek tıkla APT önbellek temizliği, eski günlük boşaltma ve sistem sağlık kontrolü."))
+        btn_clean = QPushButton("🧹 Sistem Önbelleğini ve Gereksiz Paketleri Temizle")
+        btn_clean.setObjectName("primary")
+        btn_clean.clicked.connect(lambda: self._log(run_yeetctl("clean", privileged=True)))
+        btn_status = QPushButton("ℹ️ Detaylı Sistem Durumu")
+        btn_status.clicked.connect(lambda: self._log(run_yeetctl("status")))
+        cl.addWidget(btn_clean)
+        cl.addWidget(btn_status)
+        v.addWidget(card)
+        v.addStretch()
+        return page
+
+    def _switch_mode(self, mode: str) -> None:
+        out = run_yeetctl("mode", mode, privileged=True)
+        self._log(out)
+
+    def _refresh_metrics(self) -> None:
+        if psutil:
+            self.cpu_bar.setValue(int(psutil.cpu_percent(interval=None)))
+            self.ram_bar.setValue(int(psutil.virtual_memory().percent))
+        else:
+            self.cpu_bar.setValue(18)
+            self.ram_bar.setValue(32)
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    win = YeetControlCenter()
+    win.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

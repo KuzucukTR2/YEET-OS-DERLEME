@@ -1,0 +1,53 @@
+# ==============================================================================
+# YEET OS 1.0 "Anka" - Cybersecurity, Pentest Lab & Privacy Defense Suite
+# (For authorized security testing, CTF, education & defensive hardening)
+# ==============================================================================
+
+nmap
+masscan
+netcat-openbsd
+socat
+wireshark
+tshark
+tcpdump
+arp-scan
+dnsutils
+whois
+traceroute
+mtr-tiny
+ethtool
+iproute2
+
+sqlmap
+dirb
+whatweb
+sslscan
+hydra
+john
+hashcat
+aircrack-ng
+binwalk
+foremost
+libimage-exiftool-perl
+strace
+ltrace
+steghide
+yara
+
+ufw
+gufw
+fail2ban
+firejail
+apparmor
+apparmor-utils
+apparmor-profiles
+tor
+torsocks
+proxychains4
+macchanger
+wireguard-tools
+openvpn
+keepassxc
+kleopatra
+rkhunter
+lynis

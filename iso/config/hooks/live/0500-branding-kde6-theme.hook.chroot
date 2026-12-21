@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[YEET OS] Hook 0500: Configuring Plymouth Boot Splash, GRUB2 Theme & KDE Plasma 6 Obsidian Defaults..."
+
+# 1. Configure Plymouth theme
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme yeetos || true
+fi
+
+# 2. Configure GRUB2 theme defaults for installed systems
+mkdir -p /etc/default/grub.d
+cat <<'EOF' > /etc/default/grub.d/99-yeetos.cfg
+GRUB_DISTRIBUTOR="YEET OS"
+GRUB_TIMEOUT=3
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash mitigations=auto nowatchdog pcie_aspm=force"
+GRUB_GFXMODE=1920x1080,auto
+GRUB_GFXPAYLOAD_LINUX=keep
+GRUB_THEME="/usr/share/grub/themes/yeetos/theme.txt"
+EOF
+
+# 3. Ensure lsb-release reflects YEET OS cleanly
+cat <<'EOF' > /etc/lsb-release
+DISTRIB_ID=YeetOS
+DISTRIB_RELEASE=1.0
+DISTRIB_CODENAME=anka
+DISTRIB_DESCRIPTION="YEET OS 1.0 Anka"
+EOF
+
+# 4. Copy YEET OS default wallpaper into Plasma default path
+mkdir -p /usr/share/wallpapers/yeetos/contents/images
+if [ -f /usr/share/wallpapers/yeetos/yeetos-flagship.jpg ]; then
+    cp -f /usr/share/wallpapers/yeetos/yeetos-flagship.jpg /usr/share/wallpapers/yeetos/contents/images/1920x1080.jpg
+fi
+
+# 5. Rebuild initramfs so Plymouth theme is embedded
+update-initramfs -u -k all || true

@@ -1,0 +1,61 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[YEET OS] Hook 0200: Installing XanMod Ultra-Performance Kernel & zstd initramfs..."
+
+export DEBIAN_FRONTEND=noninteractive
+if [ -f /etc/yeetos-build.env ]; then
+    # shellcheck disable=SC1091
+    source /etc/yeetos-build.env
+fi
+KERNEL_FLAVOR="${YEET_KERNEL_FLAVOR:-x64v3}"
+
+# Configure initramfs to use ultra-fast ZSTD compression for sub-10s boot
+mkdir -p /etc/initramfs-tools/conf.d
+cat <<'EOF' > /etc/initramfs-tools/conf.d/99-yeetos-zstd.conf
+COMPRESS=zstd
+COMPRESSLEVEL=6
+MODULES=most
+EOF
+
+apt-get update || true
+
+INSTALLED_KERNEL=""
+case "$KERNEL_FLAVOR" in
+    x64v3)
+        CANDIDATES=("linux-xanmod-x64v3" "linux-xanmod-x64v2" "linux-xanmod-lts-x64v3" "linux-image-amd64")
+        ;;
+    x64v2)
+        CANDIDATES=("linux-xanmod-x64v2" "linux-xanmod-lts-x64v2" "linux-image-amd64")
+        ;;
+    lts)
+        CANDIDATES=("linux-xanmod-lts-x64v3" "linux-xanmod-lts-x64v2" "linux-image-amd64")
+        ;;
+    stock)
+        CANDIDATES=("linux-image-amd64")
+        ;;
+    *)
+        CANDIDATES=("linux-xanmod-x64v3" "linux-xanmod-x64v2" "linux-image-amd64")
+        ;;
+esac
+
+for kpkg in "${CANDIDATES[@]}"; do
+    if apt-cache show "$kpkg" >/dev/null 2>&1; then
+        echo "[YEET OS] Installing kernel package: $kpkg"
+        if apt-get install -y "$kpkg"; then
+            INSTALLED_KERNEL="$kpkg"
+            break
+        fi
+    fi
+done
+
+if [ -z "$INSTALLED_KERNEL" ]; then
+    echo "[YEET OS] ERROR: Failed to install any Linux kernel!" >&2
+    exit 1
+fi
+
+echo "[YEET OS] Active kernel package: $INSTALLED_KERNEL"
+echo "$INSTALLED_KERNEL" > /etc/yeetos-kernel
+
+# Ensure initramfs is freshly built with Plymouth & ZSTD
+update-initramfs -u -k all || true

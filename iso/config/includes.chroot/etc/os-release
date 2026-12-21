@@ -1,0 +1,12 @@
+PRETTY_NAME="YEET OS 1.0 (Anka)"
+NAME="YEET OS"
+VERSION_ID="1.0"
+VERSION="1.0 (Anka)"
+VERSION_CODENAME=anka
+ID=yeetos
+ID_LIKE=debian
+HOME_URL="https://github.com/yeet-os/yeet-os"
+SUPPORT_URL="https://github.com/yeet-os/yeet-os/issues"
+BUG_REPORT_URL="https://github.com/yeet-os/yeet-os/issues"
+ANSI_COLOR="1;36"
+LOGO=yeetos

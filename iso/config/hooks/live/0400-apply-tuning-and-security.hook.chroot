@@ -1,0 +1,54 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[YEET OS] Hook 0400: Applying Ultra-Performance Tuning, Security Hardening & Turkish Locale..."
+
+# 1. Turkish-first localization (tr_TR.UTF-8 + en_US.UTF-8 fallback)
+sed -i 's/^# *tr_TR.UTF-8/tr_TR.UTF-8/' /etc/locale.gen
+sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+locale-gen
+update-locale LANG=tr_TR.UTF-8 LC_MESSAGES=tr_TR.UTF-8 || true
+ln -sf /usr/share/zoneinfo/Europe/Istanbul /etc/localtime
+
+# 2. Enable performance & security services
+SERVICES=(
+    NetworkManager
+    systemd-resolved
+    sddm
+    zramswap
+    earlyoom
+    irqbalance
+    power-profiles-daemon
+    ufw
+    fail2ban
+    apparmor
+    fstrim.timer
+)
+
+for svc in "${SERVICES[@]}"; do
+    systemctl enable "$svc" 2>/dev/null || true
+done
+
+# 3. Disable slow wait-online delay to maximize boot speed
+systemctl mask NetworkManager-wait-online.service 2>/dev/null || true
+
+# 4. Configure UFW Firewall (secure default: deny incoming, allow outgoing)
+if command -v ufw >/dev/null 2>&1; then
+    ufw default deny incoming || true
+    ufw default allow outgoing || true
+    ufw --force enable || true
+fi
+
+# 5. Allow Wireshark non-root capture group setup safely
+groupadd -f wireshark
+groupadd -f gamemode
+groupadd -f docker
+
+# 6. Enable default Zsh shell for new users
+if [ -x /usr/bin/zsh ]; then
+    sed -i 's|^DSHELL=.*|DSHELL=/usr/bin/zsh|' /etc/adduser.conf 2>/dev/null || true
+fi
+
+# 7. Create state directory for yeetctl profiles
+mkdir -p /var/lib/yeetos
+echo "ultra" > /var/lib/yeetos/current-mode

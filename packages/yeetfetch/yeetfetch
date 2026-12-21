@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""YEET OS 1.0 'Anka' - Ultra-fast native system fetch utility (yeetfetch)."""
+
+import argparse
+import json
+import os
+import platform
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CYAN = "\033[1;36m"
+EMERALD = "\033[1;32m"
+BLUE = "\033[1;34m"
+MUTED = "\033[0;90m"
+WHITE = "\033[1;37m"
+RESET = "\033[0m"
+
+LOGO = [
+    r"    \\      ⚡      //   ",
+    r"   \\\\\\    //\\    ///  ",
+    r"  \\\\\\\\\\  ///\\\\  ///// ",
+    r"   \\\\\\  ///  \\\\  ///  ",
+    r"     \\\\  \\  //  //    ",
+    r"       \\\\  \/  //     ",
+    r"         \\    //      ",
+    r"          \\__//       ",
+    r"       Y E E T  O S   ",
+]
+
+
+def read_text(path: str) -> str:
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="ignore").strip()
+    except OSError:
+        return ""
+
+
+def get_os_name() -> str:
+    os_release = read_text("/etc/os-release")
+    for line in os_release.splitlines():
+        if line.startswith("PRETTY_NAME="):
+            return line.split("=", 1)[1].strip().strip('"')
+    if platform.system() == "Linux":
+        return "YEET OS 1.0 (Anka)"
+    return f"YEET OS 1.0 (Anka) [Host Preview: {platform.system()} {platform.release()}]"
+
+
+def get_kernel() -> str:
+    if platform.system() == "Linux":
+        return platform.release()
+    return f"XanMod 6.12-x64v3 (Host: {platform.version()})"
+
+
+def get_cpu() -> str:
+    if platform.system() == "Linux":
+        cpuinfo = read_text("/proc/cpuinfo")
+        for line in cpuinfo.splitlines():
+            if line.lower().startswith("model name"):
+                return f"{line.split(':', 1)[1].strip()} ({os.cpu_count() or 1} threads)"
+    proc = platform.processor() or platform.machine()
+    return f"{proc} ({os.cpu_count() or 1} threads)"
+
+
+def get_memory() -> dict:
+    try:
+        import psutil  # type: ignore
+
+        vm = psutil.virtual_memory()
+        return {
+            "used_gb": round(vm.used / (1024**3), 2),
+            "total_gb": round(vm.total / (1024**3), 2),
+            "percent": round(vm.percent, 1),
+        }
+    except Exception:
+        pass
+
+    if platform.system() == "Linux":
+        meminfo = read_text("/proc/meminfo")
+        vals = {}
+        for line in meminfo.splitlines():
+            parts = line.split()
+            if len(parts) >= 2:
+                vals[parts[0].rstrip(":")] = int(parts[1])
+        total_kb = vals.get("MemTotal", 0)
+        avail_kb = vals.get("MemAvailable", vals.get("MemFree", 0))
+        used_kb = max(0, total_kb - avail_kb)
+        if total_kb > 0:
+            return {
+                "used_gb": round(used_kb / (1024**2), 2),
+                "total_gb": round(total_kb / (1024**2), 2),
+                "percent": round((used_kb / total_kb) * 100, 1),
+            }
+    return {"used_gb": 0.0, "total_gb": 0.0, "percent": 0.0}
+
+
+def get_zram_status() -> str:
+    if platform.system() != "Linux":
+        return "ZSTD 50% (ISO Profile Ready)"
+    swaps = read_text("/proc/swaps")
+    if "zram" in swaps:
+        return "Aktif (ZSTD Sıkıştırmalı RAM)"
+    return "Pasif"
+
+
+def get_turbo_mode() -> str:
+    for candidate in ("/var/lib/yeetos/current-mode", str(Path.home() / ".yeetos" / "current-mode")):
+        mode = read_text(candidate)
+        if mode:
+            return mode.upper()
+    return "ULTRA"
+
+
+def get_disk() -> str:
+    target = "/" if platform.system() == "Linux" else os.getcwd()
+    try:
+        usage = shutil.disk_usage(target)
+        used = usage.used / (1024**3)
+        total = usage.total / (1024**3)
+        pct = (usage.used / usage.total) * 100 if usage.total else 0
+        return f"{used:.1f} GiB / {total:.1f} GiB ({pct:.0f}%)"
+    except OSError:
+        return "Bilinmiyor"
+
+
+def get_gpu() -> str:
+    if platform.system() == "Linux" and shutil.which("lspci"):
+        try:
+            out = subprocess.check_output(["lspci"], text=True, timeout=2)
+            for line in out.splitlines():
+                if "VGA compatible controller" in line or "3D controller" in line:
+                    return line.split(": ", 1)[-1].strip()
+        except Exception:
+            pass
+    return "Vulkan 1.3 / Mesa & NVIDIA Ready"
+
+
+def get_bbr_status() -> str:
+    if platform.system() == "Linux":
+        cc = read_text("/proc/sys/net/ipv4/tcp_congestion_control")
+        return cc.upper() if cc else "CUBIC"
+    return "BBR + FQ (ISO Profile)"
+
+
+def get_uptime() -> str:
+    if platform.system() == "Linux":
+        raw = read_text("/proc/uptime")
+        if raw:
+            secs = int(float(raw.split()[0]))
+            h, rem = divmod(secs, 3600)
+            m, _ = divmod(rem, 60)
+            return f"{h} saat, {m} dk"
+    return "Canlı Oturum"
+
+
+def collect_info() -> dict:
+    mem = get_memory()
+    user = os.environ.get("USER") or os.environ.get("USERNAME") or "yeet"
+    host = socket.gethostname()
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP") or "KDE Plasma 6 (Wayland)"
+    shell = Path(os.environ.get("SHELL", "/usr/bin/zsh")).name
+    return {
+        "user_host": f"{user}@{host}",
+        "os": get_os_name(),
+        "kernel": get_kernel(),
+        "mode": get_turbo_mode(),
+        "desktop": desktop,
+        "shell": shell,
+        "cpu": get_cpu(),
+        "gpu": get_gpu(),
+        "memory": f"{mem['used_gb']} GiB / {mem['total_gb']} GiB ({mem['percent']}%)"
+        if mem["total_gb"]
+        else "ZRAM Optimized",
+        "zram": get_zram_status(),
+        "network_cc": get_bbr_status(),
+        "disk": get_disk(),
+        "uptime": get_uptime(),
+        "security": "UFW + AppArmor + DNS-over-TLS",
+    }
+
+
+def render_pretty(info: dict, compact: bool = False) -> str:
+    if compact:
+        return (
+            f"{CYAN}⚡ YEET OS 1.0 \"Anka\"{RESET}  "
+            f"{MUTED}|{RESET} Mod: {EMERALD}{info['mode']}{RESET}  "
+            f"{MUTED}|{RESET} Çekirdek: {WHITE}{info['kernel']}{RESET}  "
+            f"{MUTED}|{RESET} Ağ: {CYAN}{info['network_cc']}{RESET}  "
+            f"{MUTED}|{RESET} RAM: {WHITE}{info['memory']}{RESET}"
+        )
+
+    fields = [
+        (f"{CYAN}{info['user_host']}{RESET}", None),
+        (f"{MUTED}{'─' * 42}{RESET}", None),
+        ("OS", info["os"]),
+        ("Çekirdek", info["kernel"]),
+        ("Turbo Mod", f"{EMERALD}{info['mode']}{RESET}"),
+        ("Masaüstü", info["desktop"]),
+        ("CPU", info["cpu"]),
+        ("GPU", info["gpu"]),
+        ("Bellek", f"{info['memory']}  [{info['zram']}]"),
+        ("Disk", info["disk"]),
+        ("Ağ / Güvenlik", f"{info['network_cc']}  •  {info['security']}"),
+    ]
+
+    lines = [""]
+    total_rows = max(len(LOGO), len(fields))
+    for i in range(total_rows):
+        art = LOGO[i] if i < len(LOGO) else " " * 24
+        color = CYAN if i < 4 else (EMERALD if i < 8 else WHITE)
+        left = f"{color}{art:<24}{RESET}"
+        if i < len(fields):
+            k, v = fields[i]
+            right = k if v is None else f"{BLUE}{k:<14}{RESET} {WHITE}{v}{RESET}"
+        else:
+            right = ""
+        lines.append(f"  {left}   {right}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="YEET OS Sistem Bilgi Aracı")
+    parser.add_argument("--compact", action="store_true", help="Tek satır özet çıktı")
+    parser.add_argument("--json", action="store_true", help="JSON formatında çıktı")
+    args = parser.parse_args()
+
+    info = collect_info()
+    if args.json:
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+    else:
+        print(render_pretty(info, compact=args.compact))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

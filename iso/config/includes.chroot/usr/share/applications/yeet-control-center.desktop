@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=YEET Turbo Kontrol Merkezi
+Name[en]=YEET Turbo Control Center
+Comment=Performans modları, XanMod çekirdek, ZRAM, Oyun ve Siber Kalkan ayarları
+Exec=/usr/local/bin/yeet-control-center
+Icon=/usr/share/pixmaps/yeetos-emblem.jpg
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

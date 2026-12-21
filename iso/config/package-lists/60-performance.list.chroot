@@ -1,0 +1,21 @@
+# ==============================================================================
+# YEET OS 1.0 "Anka" - Ultra Performance Kernel & Memory Daemons
+# ==============================================================================
+
+# ZRAM Compressed RAM Swap & OOM Protection
+zram-tools
+earlyoom
+
+# Hardware Scheduling, Power & Telemetry
+irqbalance
+linux-cpupower
+thermald
+power-profiles-daemon
+lm-sensors
+nvme-cli
+smartmontools
+pciutils
+usbutils
+inxi
+cpuid
+mesa-va-drivers

@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "[YEET OS] Hook 0600: Configuring Calamares Graphical Installer for YEET OS..."
+
+# Ensure live user gets a clean Desktop icon to launch the YEET OS Installer
+mkdir -p /etc/skel/Desktop
+cat <<'EOF' > /etc/skel/Desktop/install-yeetos.desktop
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=YEET OS Kur
+Name[en]=Install YEET OS
+GenericName=Sistem Kurucu
+Comment=YEET OS 1.0 Anka'yı diske kalıcı olarak kur
+Exec=pkexec calamares
+Icon=/usr/share/pixmaps/yeetos-emblem.jpg
+Terminal=false
+Categories=System;
+StartupNotify=true
+EOF
+chmod 755 /etc/skel/Desktop/install-yeetos.desktop
+
+# Autostart YEET Welcome wizard on first login
+mkdir -p /etc/skel/.config/autostart
+cat <<'EOF' > /etc/skel/.config/autostart/yeet-welcome.desktop
+[Desktop Entry]
+Type=Application
+Name=YEET OS Hoş Geldiniz
+Comment=İlk kurulum ve performans sihirbazı
+Exec=/usr/local/bin/yeet-welcome
+Icon=/usr/share/pixmaps/yeetos-emblem.jpg
+Terminal=false
+X-GNOME-Autostart-enabled=true
+EOF

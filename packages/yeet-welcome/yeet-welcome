@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""
+YEET OS 1.0 'Anka' - Native PyQt6 Welcome & First-Boot Wizard (YEET Hoş Geldiniz)
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QFont
+    from PyQt6.QtWidgets import (
+        QApplication,
+        QFrame,
+        QGridLayout,
+        QHBoxLayout,
+        QLabel,
+        QMainWindow,
+        QPushButton,
+        QVBoxLayout,
+        QWidget,
+    )
+except ImportError:
+    print("PyQt6 kurulu değil. Kurmak için: sudo apt install python3-pyqt6", file=sys.stderr)
+    sys.exit(1)
+
+STYLE = """
+QMainWindow, QWidget { background-color: #090D16; color: #F1F5F9; font-family: 'Inter', 'Segoe UI', sans-serif; }
+QFrame#tile { background: #111B2E; border: 1px solid #1E293B; border-radius: 14px; padding: 16px; }
+QPushButton { background: #162238; color: #F8FAFC; border: 1px solid #334155; border-radius: 10px; padding: 10px 16px; font-weight: 600; }
+QPushButton:hover { border-color: #00E5FF; }
+QPushButton#primary { background: #00E5FF; color: #090D16; border: none; }
+QPushButton#primary:hover { background: #10B981; }
+"""
+
+
+class YeetWelcome(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("YEET OS 1.0 'Anka' — Hoş Geldiniz")
+        self.resize(820, 540)
+
+        root = QWidget()
+        layout = QVBoxLayout(root)
+        layout.setContentsMargins(28, 24, 28, 24)
+        layout.setSpacing(18)
+
+        hero = QLabel("⚡ YEET OS 1.0 \"Anka\"'ya Hoş Geldin")
+        hero.setFont(QFont("Inter", 22, QFont.Weight.Bold))
+        hero.setStyleSheet("color: #00E5FF;")
+        hero.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(hero)
+
+        sub = QLabel(
+            "Debian 13 + XanMod Ultra Çekirdek + KDE Plasma 6 Wayland.\n"
+            "Oyun, yazılım geliştirme ve siber güvenlik için sıfırdan optimize edildi."
+        )
+        sub.setStyleSheet("color: #94A3B8; font-size: 13px;")
+        sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(sub)
+
+        grid = QGridLayout()
+        grid.setSpacing(14)
+
+        actions = [
+            ("🚀 Turbo Kontrol Merkezi", "CPU/GPU performans modları, ZRAM, BBR ve siber kalkanı yönet.", "yeet-control-center", True),
+            ("🛒 YEET Mağaza", "Steam, VS Code, Docker, Wireshark ve Türkçe uygulamaları tek tıkla kur.", "yeet-store", False),
+            ("🎮 Oyun Modu Hazırlığı", "Vulkan, GameMode, MangoHud ve Proton uyumluluğunu kontrol et.", "konsole -e yeetctl gaming-check", False),
+            ("🛡️ Siber Güvenlik Denetimi", "UFW, AppArmor, DNS-over-TLS ve çekirdek güvenliğini test et.", "konsole -e yeetctl sec-audit", False),
+        ]
+
+        for idx, (t, d, cmd, is_primary) in enumerate(actions):
+            tile = QFrame()
+            tile.setObjectName("tile")
+            tl = QVBoxLayout(tile)
+            lbl_t = QLabel(t)
+            lbl_t.setFont(QFont("Inter", 12, QFont.Weight.Bold))
+            lbl_d = QLabel(d)
+            lbl_d.setWordWrap(True)
+            lbl_d.setStyleSheet("color: #94A3B8;")
+            btn = QPushButton("Aç")
+            if is_primary:
+                btn.setObjectName("primary")
+            btn.clicked.connect(lambda _c=False, c=cmd: subprocess.Popen(c.split()))
+            tl.addWidget(lbl_t)
+            tl.addWidget(lbl_d)
+            tl.addStretch()
+            tl.addWidget(btn)
+            grid.addWidget(tile, idx // 2, idx % 2)
+
+        layout.addLayout(grid)
+
+        footer = QHBoxLayout()
+        btn_close = QPushButton("Başlayalım")
+        btn_close.setObjectName("primary")
+        btn_close.clicked.connect(self.close)
+        footer.addStretch()
+        footer.addWidget(btn_close)
+        layout.addLayout(footer)
+
+        self.setCentralWidget(root)
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setStyleSheet(STYLE)
+    win = YeetWelcome()
+    win.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

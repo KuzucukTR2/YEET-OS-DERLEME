@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=YEET OS Hoş Geldiniz
+Name[en]=YEET OS Welcome
+Comment=İlk açılış kurulum ve hızlandırma sihirbazı
+Exec=/usr/local/bin/yeet-welcome
+Icon=/usr/share/pixmaps/yeetos-emblem.jpg
+Terminal=false
+Categories=System;
+StartupNotify=true
